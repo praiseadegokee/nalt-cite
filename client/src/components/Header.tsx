@@ -19,6 +19,7 @@ export default function Header() {
     { name: 'FAQ', path: '/faq' },
     { name: 'Blog', path: '/blog' },
     { name: 'Resources', path: '/resources' },
+    { name: 'About', path: '/about' },
   ];
 
   return (

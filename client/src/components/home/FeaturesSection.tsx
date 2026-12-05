@@ -98,7 +98,7 @@ export default function FeaturesSection() {
             </div>
           </div>
 
-          {/* Workstation 2: NALT Research Studio */}
+          {/* Workstation 2: NALT Research Assistant */}
           <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between relative overflow-hidden group">
             <div className="space-y-6">
               <div className="flex items-center justify-between">
@@ -106,16 +106,16 @@ export default function FeaturesSection() {
                   §
                 </div>
                 <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-emerald-600" /> Grounded RAG
+                  <Sparkles className="w-3 h-3 text-emerald-600" /> Verified Rules
                 </span>
               </div>
 
               <div className="space-y-2">
                 <h3 className="text-xl font-serif font-bold text-slate-900 group-hover:text-[#1c3877] transition-colors">
-                  AI Legal Consultation & RAG Studio
+                  AI Legal Research Assistant
                 </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-sans">
-                  Query the official NALT Uniform Format Guide (2021) and OSCOLA (4th Ed) manuals directly. Retrieve precise rule interpretations, paragraph cross-references, and style solutions.
+                <p className="text-sm text-slate-600 leading-relaxed font-sans text-justify">
+                  Ask any citation or formatting question in plain English and get reliable answers drawn directly from the official NALT Uniform Format Guide (2021) and OSCOLA (4th Ed.) manuals.
                 </p>
               </div>
 
@@ -123,25 +123,25 @@ export default function FeaturesSection() {
               <div className="grid grid-cols-2 gap-2.5 pt-2 text-xs">
                 <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 flex items-center gap-2 text-slate-700">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Direct PDF Chunk Grounding</span>
+                  <span>Official Manual Grounding</span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 flex items-center gap-2 text-slate-700">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Zero Hallucination Retrieval</span>
+                  <span>Verified Rule References</span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 flex items-center gap-2 text-slate-700">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Formatted Legal Markdown</span>
+                  <span>Clean Footnote Formatting</span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 flex items-center gap-2 text-slate-700">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Multi-Turn Research History</span>
+                  <span>Saved Research History</span>
                 </div>
               </div>
             </div>
 
             <div className="pt-8 mt-6 border-t border-slate-100 flex items-center justify-between">
-              <span className="text-xs text-slate-400 font-mono">Gemini 2.0 Flash RAG</span>
+              <span className="text-xs text-slate-400 font-mono">NALT &amp; OSCOLA Knowledge Base</span>
               <Link href="/chat">
                 <a className="inline-flex items-center gap-2 bg-[#0f2047] hover:bg-[#1c3877] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-xs">
                   <span>Open Research Studio</span>

@@ -30,9 +30,9 @@ export default function CtaSection() {
             </div>
             
             <div className="bg-white/5 border border-white/10 rounded-xl p-4 backdrop-blur-xs">
-              <div className="text-xs font-semibold text-blue-200 mb-1">RAG Grounded</div>
+              <div className="text-xs font-semibold text-blue-200 mb-1">Official Guides Grounded</div>
               <p className="text-xs text-blue-100/70">
-                AI answers strictly grounded in official NALT 2021 Bluebook and OSCOLA guides.
+                Guidance drawn strictly from the official NALT 2021 Bluebook and OSCOLA 4th Edition.
               </p>
             </div>
 

@@ -125,6 +125,9 @@ export default function Footer() {
               <Link href="/blog">
                 <span className="text-slate-400 hover:text-white text-sm cursor-pointer transition-colors">Blog</span>
               </Link>
+              <Link href="/about">
+                <span className="text-slate-400 hover:text-white text-sm cursor-pointer transition-colors">About</span>
+              </Link>
             </nav>
           </div>
 

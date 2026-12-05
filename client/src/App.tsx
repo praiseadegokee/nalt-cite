@@ -18,6 +18,7 @@ import FileUpload from "@/pages/FileUpload";
 import AdminBlogPosts from "@/pages/AdminBlogPosts";
 import AdminDashboard from "@/pages/AdminDashboard";
 import Chat from "@/pages/Chat";
+import About from "@/pages/About";
 import NotFound from "@/pages/not-found";
 import AdminGuard from "@/components/AdminGuard";
 
@@ -34,6 +35,7 @@ function Router() {
         <Route path="/blog" component={Blog} />
         <Route path="/blog/:id" component={BlogPost} />
         <Route path="/resources" component={Resources} />
+        <Route path="/about" component={About} />
         <Route path="/admin">
           {() => (
             <AdminGuard>

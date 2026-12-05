@@ -54,6 +54,12 @@ export async function generateSitemap(req: Request, res: Response) {
     <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/about</loc>
+    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>`;
 
     // Add blog posts to sitemap
@@ -94,6 +100,7 @@ Allow: /glossary
 Allow: /faq
 Allow: /blog
 Allow: /resources
+Allow: /about
 
 # Sitemap location
 Sitemap: ${baseUrl}/sitemap.xml
