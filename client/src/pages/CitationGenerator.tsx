@@ -130,7 +130,7 @@ export default function CitationGenerator() {
     title: "NALT Citation Generator - Nigerian Legal Reference & Bibliography Tool",
     description: "Generate professional NALT-compliant citations, footnotes, and bibliographies for Nigerian cases, statutes, books, and law journals.",
     keywords: "NALT citation generator, Nigerian legal citations, NWLR case citation, statute citation, legal bibliography, NALT format",
-    canonicalUrl: "https://naltcite.replit.app/citation-generator"
+    canonicalUrl: "/citation-generator"
   });
 
   return (

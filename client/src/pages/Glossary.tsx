@@ -24,7 +24,7 @@ export default function Glossary() {
     title: "Legal Glossary - Nigerian Legal Maxims & Citation Terms | NALT Cite",
     description: "Authoritative dictionary of Nigerian legal maxims, citation abbreviations, and procedural terminology defined under the NALT Uniform Format Guide.",
     keywords: "legal glossary, Nigerian law terms, Latin legal maxims, legal definitions, NALT format terms, Nigerian legal vocabulary",
-    canonicalUrl: "https://naltcite.replit.app/glossary"
+    canonicalUrl: "/glossary"
   });
 
   const [searchTerm, setSearchTerm] = useState('');

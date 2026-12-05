@@ -37,29 +37,39 @@ export const useSEO = ({
     updateMetaTag('description', description);
     updateMetaTag('keywords', keywords);
 
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const resolvedOgImage = ogImage.startsWith('http') ? ogImage : `${origin}${ogImage}`;
+    const resolvedCanonical = canonicalUrl
+      ? canonicalUrl.startsWith('http')
+        ? canonicalUrl
+        : `${origin}${canonicalUrl.startsWith('/') ? canonicalUrl : `/${canonicalUrl}`}`
+      : typeof window !== 'undefined'
+        ? `${origin}${window.location.pathname}`
+        : '';
+
     // Open Graph tags
     updateMetaTag('og:title', title, true);
     updateMetaTag('og:description', description, true);
-    updateMetaTag('og:image', ogImage, true);
+    updateMetaTag('og:image', resolvedOgImage, true);
     
     // Twitter tags
     updateMetaTag('twitter:title', title, true);
     updateMetaTag('twitter:description', description, true);
-    updateMetaTag('twitter:image', ogImage, true);
+    updateMetaTag('twitter:image', resolvedOgImage, true);
 
     // Canonical URL
-    if (canonicalUrl) {
+    if (resolvedCanonical) {
       let canonical = document.querySelector('link[rel="canonical"]');
       if (!canonical) {
         canonical = document.createElement('link');
         canonical.setAttribute('rel', 'canonical');
         document.head.appendChild(canonical);
       }
-      canonical.setAttribute('href', canonicalUrl);
+      canonical.setAttribute('href', resolvedCanonical);
       
       // Also update Open Graph URL
-      updateMetaTag('og:url', canonicalUrl, true);
-      updateMetaTag('twitter:url', canonicalUrl, true);
+      updateMetaTag('og:url', resolvedCanonical, true);
+      updateMetaTag('twitter:url', resolvedCanonical, true);
     }
   }, [title, description, keywords, canonicalUrl, ogImage]);
 };

@@ -238,7 +238,7 @@ export default function Chat() {
     title: "NALT Research Studio - Official Legal Citation Assistant",
     description: "Interactive legal research workbench for Nigerian legal writing and NALT citation standards. Powered by official NALT Bluebook (Series No. 2, 2021) and OSCOLA 4th Edition.",
     keywords: "NALT citation assistant, Nigerian legal research, NALT Bluebook, OSCOLA legal citation, legal writing workbench, Nigerian law citation",
-    canonicalUrl: "https://naltcite.replit.app/chat"
+    canonicalUrl: "/chat"
   });
 
   const [selectedConversationId, setSelectedConversationId] = useState<number | null>(null);
