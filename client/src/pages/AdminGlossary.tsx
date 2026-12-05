@@ -81,6 +81,7 @@ export default function AdminGlossary() {
     mutationFn: async (id: number) => {
       const response = await fetch(`/api/glossary/${id}`, {
         method: 'DELETE',
+        credentials: 'include',
       });
       
       if (!response.ok) {
@@ -122,6 +123,7 @@ export default function AdminGlossary() {
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify(data),
       });
       

@@ -124,6 +124,7 @@ export default function AdminBlogPosts() {
       const response = await fetch('/api/blog/upload-thumbnail', {
         method: 'POST',
         body: formData,
+        credentials: 'include',
       });
 
       const result = await response.json();
@@ -164,6 +165,7 @@ export default function AdminBlogPosts() {
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify({
           ...values,
           tags: tagsArray,

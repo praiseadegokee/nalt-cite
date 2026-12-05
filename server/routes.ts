@@ -10,6 +10,18 @@ const activeStorage = dbStorage;
 import path from "path";
 import fs from "fs";
 import multer from "multer";
+import {
+  clearAdminSessionCookie,
+  constantTimeEqual,
+  createRateLimiter,
+  getAdminAuthStatus,
+  isAdminKeyConfigured,
+  isProduction,
+  requireAdmin,
+  resolveSafeFilePath,
+  sanitizeUploadFilename,
+  setAdminSessionCookie,
+} from "./middleware/security";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // API prefix
@@ -63,7 +75,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       cb(null, uploadDir);
     },
     filename: function(req, file, cb) {
-      cb(null, file.originalname);
+      cb(null, sanitizeUploadFilename(file.originalname));
     }
   });
 
@@ -137,6 +149,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ status: "ok", message: "NALT Cite API is running" });
   });
 
+  // Admin authentication endpoints
+  const adminLoginLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 10,
+    message: "Too many login attempts. Please wait 15 minutes before trying again.",
+  });
+
+  const chatMessageLimiter = createRateLimiter({
+    windowMs: 60 * 1000, // 1 minute
+    max: 25,
+    message: "Rate limit exceeded. Please wait a moment before sending more messages.",
+  });
+
+  app.get(`${apiPrefix}/admin/status`, (req: Request, res: Response) => {
+    res.json(getAdminAuthStatus(req));
+  });
+
+  app.post(`${apiPrefix}/admin/login`, adminLoginLimiter, (req: Request, res: Response) => {
+    if (isProduction() && !isAdminKeyConfigured()) {
+      return res.status(403).json({
+        message: "Admin login is disabled in production.",
+      });
+    }
+
+    if (!isAdminKeyConfigured()) {
+      // Development mode without ADMIN_API_KEY configured
+      return res.json({ authenticated: true, adminEnabled: true, loginRequired: false });
+    }
+
+    const passkey = typeof req.body?.passkey === "string" ? req.body.passkey.trim() : "";
+    const configuredKey = process.env.ADMIN_API_KEY?.trim() || "";
+
+    if (!passkey || !constantTimeEqual(passkey, configuredKey)) {
+      return res.status(401).json({ message: "Invalid admin passkey." });
+    }
+
+    setAdminSessionCookie(res);
+    return res.json({ authenticated: true, adminEnabled: true, loginRequired: true });
+  });
+
+  app.post(`${apiPrefix}/admin/logout`, (_req: Request, res: Response) => {
+    clearAdminSessionCookie(res);
+    res.json({ authenticated: false });
+  });
+
   // Glossary API endpoints
   app.get(`${apiPrefix}/glossary`, async (req: Request, res: Response) => {
     const { letter, category, query } = req.query;
@@ -170,7 +227,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  app.post(`${apiPrefix}/glossary`, async (req: Request, res: Response) => {
+  app.post(`${apiPrefix}/glossary`, requireAdmin, async (req: Request, res: Response) => {
     try {
       const { term, definition } = req.body;
       
@@ -199,7 +256,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Update glossary term
-  app.put(`${apiPrefix}/glossary/:id`, async (req: Request, res: Response) => {
+  app.put(`${apiPrefix}/glossary/:id`, requireAdmin, async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     try {
       const { term, definition } = req.body;
@@ -233,7 +290,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Delete glossary term
-  app.delete(`${apiPrefix}/glossary/:id`, async (req: Request, res: Response) => {
+  app.delete(`${apiPrefix}/glossary/:id`, requireAdmin, async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     try {
       const result = await activeStorage.deleteGlossaryTerm(id);
@@ -275,7 +332,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  app.post(`${apiPrefix}/faq/categories`, async (req: Request, res: Response) => {
+  app.post(`${apiPrefix}/faq/categories`, requireAdmin, async (req: Request, res: Response) => {
     try {
       const { name, description, order } = req.body;
       
@@ -303,7 +360,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  app.put(`${apiPrefix}/faq/categories/:id`, async (req: Request, res: Response) => {
+  app.put(`${apiPrefix}/faq/categories/:id`, requireAdmin, async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     try {
       const { name, description, order } = req.body;
@@ -336,7 +393,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  app.delete(`${apiPrefix}/faq/categories/:id`, async (req: Request, res: Response) => {
+  app.delete(`${apiPrefix}/faq/categories/:id`, requireAdmin, async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     try {
       const result = await activeStorage.deleteFaqCategory(id);
@@ -403,7 +460,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  app.post(`${apiPrefix}/faq/items`, async (req: Request, res: Response) => {
+  app.post(`${apiPrefix}/faq/items`, requireAdmin, async (req: Request, res: Response) => {
     try {
       const { question, answer, categoryId, order } = req.body;
       
@@ -434,7 +491,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  app.put(`${apiPrefix}/faq/items/:id`, async (req: Request, res: Response) => {
+  app.put(`${apiPrefix}/faq/items/:id`, requireAdmin, async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     try {
       // Log the request body for debugging
@@ -487,7 +544,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  app.delete(`${apiPrefix}/faq/items/:id`, async (req: Request, res: Response) => {
+  app.delete(`${apiPrefix}/faq/items/:id`, requireAdmin, async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     try {
       const result = await activeStorage.deleteFaqItem(id);
@@ -535,7 +592,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Blog thumbnail upload endpoint
-  app.post(`${apiPrefix}/blog/upload-thumbnail`, thumbnailUpload.single('thumbnail'), (req: Request, res: Response) => {
+  app.post(`${apiPrefix}/blog/upload-thumbnail`, requireAdmin, thumbnailUpload.single('thumbnail'), (req: Request, res: Response) => {
     try {
       if (!req.file) {
         return res.status(400).json({ 
@@ -580,7 +637,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post(`${apiPrefix}/blog/posts`, async (req: Request, res: Response) => {
+  app.post(`${apiPrefix}/blog/posts`, requireAdmin, async (req: Request, res: Response) => {
     try {
       const { title, excerpt, content, date, author, readTime, category, tags, thumbnail } = req.body;
       
@@ -622,7 +679,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put(`${apiPrefix}/blog/posts/:id`, async (req: Request, res: Response) => {
+  app.put(`${apiPrefix}/blog/posts/:id`, requireAdmin, async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     
     try {
@@ -685,36 +742,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'nalt-guide': 'NALT_Guide.pdf'
       };
       
-      // Get the actual filename or use the requested file as is
-      const actualFilename = fileMapping[file] || file;
+      const pdfsDir = path.resolve(process.cwd(), 'public/pdfs');
+      const downloadsDir = path.resolve(process.cwd(), 'public/downloads');
+      const mappedFilename = fileMapping[file];
+
+      const candidatePaths: Array<string | null> = mappedFilename
+        ? [
+            resolveSafeFilePath(pdfsDir, mappedFilename),
+            resolveSafeFilePath(downloadsDir, mappedFilename),
+          ]
+        : [
+            resolveSafeFilePath(pdfsDir, file),
+            resolveSafeFilePath(pdfsDir, `${file}.pdf`),
+            resolveSafeFilePath(downloadsDir, file),
+            resolveSafeFilePath(downloadsDir, `${file}.pdf`),
+          ];
+
+      const validPaths = candidatePaths.filter((p): p is string => Boolean(p));
+      if (validPaths.length === 0) {
+        return res.status(400).json({ message: "Invalid file request" });
+      }
+
+      // Find the first existing file inside allowed download directories
+      const filePath = validPaths.find((location) => fs.existsSync(location));
       
-      // Define valid locations to look for files
-      const possibleLocations = [
-        // Try mapped filename first in attached_assets
-        path.resolve(process.cwd(), 'attached_assets', actualFilename),
-        // Try mapped filename in public/pdfs
-        path.resolve(process.cwd(), 'public/pdfs', actualFilename),
-        // Try exact filename as provided
-        path.resolve(process.cwd(), 'public/pdfs', file),
-        // Try with .pdf extension
-        path.resolve(process.cwd(), 'public/pdfs', `${file}.pdf`),
-        // Try in other potential directories
-        path.resolve(process.cwd(), 'public/downloads', actualFilename),
-        path.resolve(process.cwd(), 'public/downloads', file),
-        path.resolve(process.cwd(), 'public/downloads', `${file}.pdf`)
-      ];
-      
-      // Find the first existing file
-      const filePath = possibleLocations.find(location => fs.existsSync(location));
-      
-      // Handle file not found
+      // Handle file not found without leaking filesystem paths
       if (!filePath) {
-        console.log(`File not found: ${file}`);
-        return res.status(404).json({ 
-          message: "File not found",
-          requestedFile: file,
-          checkedLocations: possibleLocations.map(p => path.relative(process.cwd(), p))
-        });
+        return res.status(404).json({ message: "File not found" });
       }
       
       // Extract the original filename for the download
@@ -733,8 +787,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
       res.setHeader('Content-Type', contentType);
       res.sendFile(filePath);
-      
-      console.log(`File successfully sent: ${filename}`);
     } catch (error) {
       console.error('Error serving file:', error);
       res.status(500).json({ message: "Error serving file" });
@@ -742,8 +794,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // File upload endpoint using the general upload configuration
-
-  app.post(`${apiPrefix}/upload`, generalUpload.single('file'), (req: Request, res: Response) => {
+  app.post(`${apiPrefix}/upload`, requireAdmin, generalUpload.single('file'), (req: Request, res: Response) => {
     try {
       // Handle missing file or validation errors
       if (!req.file) {
@@ -782,12 +833,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Helper function to get or create session ID
   const getSessionId = (req: Request, res: Response): string => {
-    let sessionId = req.headers['x-session-id'] as string;
-    if (!sessionId) {
-      sessionId = randomUUID();
-      res.setHeader('x-session-id', sessionId);
-      console.log('Created new session ID:', sessionId);
+    const rawSessionId = req.headers['x-session-id'];
+    if (typeof rawSessionId === 'string' && /^[a-zA-Z0-9_-]{8,128}$/.test(rawSessionId)) {
+      return rawSessionId;
     }
+    const sessionId = randomUUID();
+    res.setHeader('x-session-id', sessionId);
     return sessionId;
   };
 
@@ -807,13 +858,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post(`${apiPrefix}/chat/conversations`, async (req: Request, res: Response) => {
     try {
       const { title } = req.body;
-      if (!title || !title.trim()) {
-        return res.status(400).json({ message: 'Title is required' });
+      if (typeof title !== 'string' || !title.trim() || title.trim().length > 200) {
+        return res.status(400).json({ message: 'Valid title (1-200 characters) is required' });
       }
       
       const sessionId = getSessionId(req, res);
       const { ragChatService } = await import('./services/ragChatService');
-      const conversation = await ragChatService.createConversation(title, sessionId);
+      const conversation = await ragChatService.createConversation(title.trim(), sessionId);
       res.status(201).json(conversation);
     } catch (error) {
       console.error('Error creating conversation:', error);
@@ -877,13 +928,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post(`${apiPrefix}/chat/conversations/:id/messages`, async (req: Request, res: Response) => {
+  app.post(`${apiPrefix}/chat/conversations/:id/messages`, chatMessageLimiter, async (req: Request, res: Response) => {
     try {
       const conversationId = parseInt(req.params.id);
+      if (Number.isNaN(conversationId) || conversationId <= 0) {
+        return res.status(400).json({ message: 'Invalid conversation ID' });
+      }
       const { question } = req.body;
       
-      if (!question || !question.trim()) {
+      if (typeof question !== 'string' || !question.trim()) {
         return res.status(400).json({ message: 'Question is required' });
+      }
+      if (question.length > 5000) {
+        return res.status(400).json({ message: 'Question exceeds 5000 character limit' });
       }
       
       const sessionId = getSessionId(req, res);
@@ -895,13 +952,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Conversation not found or access denied' });
       }
       
-      const result = await ragChatService.answerQuestion(conversationId, question);
+      const result = await ragChatService.answerQuestion(conversationId, question.trim());
       res.json(result);
     } catch (error) {
       console.error('Error processing question:', error);
       res.status(500).json({ 
-        message: 'Failed to process question',
-        error: error instanceof Error ? error.message : 'Unknown error'
+        message: 'Failed to process question'
       });
     }
   });
@@ -917,7 +973,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post(`${apiPrefix}/chat/upload-document`, generalUpload.single('file'), async (req: Request, res: Response) => {
+  app.post(`${apiPrefix}/chat/upload-document`, requireAdmin, generalUpload.single('file'), async (req: Request, res: Response) => {
     try {
       if (!req.file) {
         return res.status(400).json({ message: 'No file uploaded' });
@@ -945,7 +1001,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete(`${apiPrefix}/chat/documents/:id`, async (req: Request, res: Response) => {
+  app.delete(`${apiPrefix}/chat/documents/:id`, requireAdmin, async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
       const { ragChatService } = await import('./services/ragChatService');

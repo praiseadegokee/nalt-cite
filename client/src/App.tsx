@@ -19,6 +19,7 @@ import AdminBlogPosts from "@/pages/AdminBlogPosts";
 import AdminDashboard from "@/pages/AdminDashboard";
 import Chat from "@/pages/Chat";
 import NotFound from "@/pages/not-found";
+import AdminGuard from "@/components/AdminGuard";
 
 function Router() {
   return (
@@ -33,13 +34,55 @@ function Router() {
         <Route path="/blog" component={Blog} />
         <Route path="/blog/:id" component={BlogPost} />
         <Route path="/resources" component={Resources} />
-        <Route path="/admin" component={AdminDashboard} />
-        <Route path="/upload" component={FileUpload} />
-        <Route path="/admin/upload" component={FileUpload} />
-        <Route path="/admin/blog" component={AdminBlogPosts} />
-        <Route path="/admin/glossary" component={AdminGlossary} />
-        <Route path="/admin/glossary/add" component={AddGlossaryTerm} />
-        <Route path="/admin/faq" component={AdminFAQ} />
+        <Route path="/admin">
+          {() => (
+            <AdminGuard>
+              <AdminDashboard />
+            </AdminGuard>
+          )}
+        </Route>
+        <Route path="/upload">
+          {() => (
+            <AdminGuard>
+              <FileUpload />
+            </AdminGuard>
+          )}
+        </Route>
+        <Route path="/admin/upload">
+          {() => (
+            <AdminGuard>
+              <FileUpload />
+            </AdminGuard>
+          )}
+        </Route>
+        <Route path="/admin/blog">
+          {() => (
+            <AdminGuard>
+              <AdminBlogPosts />
+            </AdminGuard>
+          )}
+        </Route>
+        <Route path="/admin/glossary">
+          {() => (
+            <AdminGuard>
+              <AdminGlossary />
+            </AdminGuard>
+          )}
+        </Route>
+        <Route path="/admin/glossary/add">
+          {() => (
+            <AdminGuard>
+              <AddGlossaryTerm />
+            </AdminGuard>
+          )}
+        </Route>
+        <Route path="/admin/faq">
+          {() => (
+            <AdminGuard>
+              <AdminFAQ />
+            </AdminGuard>
+          )}
+        </Route>
         <Route component={NotFound} />
       </Switch>
     </Layout>

@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import type { ChatConversation, ChatMessage, Document } from '@shared/schema';
 import { apiRequest } from '@/lib/queryClient';
+import { useAdminStatus } from '@/components/AdminGuard';
 
 const LEGAL_PRESETS = [
   {
@@ -268,6 +269,9 @@ export default function Chat() {
   const { data: documents = [] } = useQuery<Document[]>({
     queryKey: ['/api/chat/documents'],
   });
+
+  const { data: adminStatus } = useAdminStatus();
+  const isAdmin = Boolean(adminStatus?.authenticated);
 
   // Create conversation mutation
   const createConversationMutation = useMutation({
@@ -603,27 +607,29 @@ export default function Chat() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleFileUpload}
-                  accept=".pdf,.txt"
-                  multiple
-                  className="hidden"
-                />
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={uploadMutation.isPending}
-                  className="h-7 text-xs border-slate-300 text-slate-700 hover:text-[#1c3877] hover:border-[#1c3877]"
-                >
-                  <Upload className="h-3 w-3 mr-1 text-slate-500" />
-                  <span className="hidden sm:inline">Upload Guide PDF</span>
-                  <span className="sm:hidden">Upload</span>
-                </Button>
-              </div>
+              {isAdmin && (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileUpload}
+                    accept=".pdf,.txt"
+                    multiple
+                    className="hidden"
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadMutation.isPending}
+                    className="h-7 text-xs border-slate-300 text-slate-700 hover:text-[#1c3877] hover:border-[#1c3877]"
+                  >
+                    <Upload className="h-3 w-3 mr-1 text-slate-500" />
+                    <span className="hidden sm:inline">Upload Guide PDF</span>
+                    <span className="sm:hidden">Upload</span>
+                  </Button>
+                </div>
+              )}
             </div>
 
             {/* Reference Document Drawer (Collapsible) */}
@@ -656,15 +662,17 @@ export default function Chat() {
                           <span>{doc.filename}</span>
                         </div>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => deleteDocumentMutation.mutate(doc.id)}
-                        className="h-5 w-5 p-0 text-slate-400 hover:text-red-600 shrink-0"
-                        title="Remove manual"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
+                      {isAdmin && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteDocumentMutation.mutate(doc.id)}
+                          className="h-5 w-5 p-0 text-slate-400 hover:text-red-600 shrink-0"
+                          title="Remove manual"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      )}
                     </div>
                   ))}
                 </div>

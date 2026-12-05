@@ -8,28 +8,22 @@ import {
   Settings,
   Users,
   LayoutDashboard,
-  HelpCircle
+  HelpCircle,
+  LogOut
 } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { useAdminStatus } from '@/components/AdminGuard';
 
 export default function AdminDashboard() {
-  // Prevent access to admin in production
-  if (!import.meta.env.DEV) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Access Denied</h1>
-          <p className="text-gray-600">Admin access is not available in production.</p>
-          <Link href="/">
-            <span className="text-blue-600 hover:text-blue-800 cursor-pointer mt-4 inline-block">
-              Return to Home
-            </span>
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  const { data: adminStatus } = useAdminStatus();
+  const queryClient = useQueryClient();
+
+  const handleLogout = async () => {
+    await fetch('/api/admin/logout', { method: 'POST', credentials: 'include' });
+    await queryClient.invalidateQueries({ queryKey: ['/api/admin/status'] });
+  };
 
   return (
     <div className="container mx-auto p-8">
@@ -38,16 +32,28 @@ export default function AdminDashboard() {
           <h1 className="text-3xl font-bold text-[#1B387A]">Admin Dashboard</h1>
           <p className="text-gray-600 mt-1">Manage your NALT citation resources</p>
         </div>
-        <Button
-          variant="outline"
-          className="flex items-center gap-2"
-          asChild
-        >
-          <Link href="/">
-            <Globe className="h-4 w-4" />
-            View Public Site
-          </Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            className="flex items-center gap-2"
+            asChild
+          >
+            <Link href="/">
+              <Globe className="h-4 w-4" />
+              View Public Site
+            </Link>
+          </Button>
+          {adminStatus?.loginRequired && (
+            <Button
+              variant="outline"
+              onClick={handleLogout}
+              className="flex items-center gap-2 text-red-600 hover:text-red-700"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign Out
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
