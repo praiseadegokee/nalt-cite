@@ -22,6 +22,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { resources, guidelineParts } from '@/lib/data';
 import { Resource } from '@/lib/types';
 import { Link } from 'wouter';
@@ -31,6 +38,7 @@ export default function Resources() {
   const [activeTab, setActiveTab] = useState<'all' | 'citation' | 'templates' | 'checklists' | 'tutorials'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [showWalkthrough, setShowWalkthrough] = useState(false);
 
   // Complete guide (first item) and individual parts
   const completeGuide = guidelineParts[0];
@@ -41,7 +49,7 @@ export default function Resources() {
     { id: 'citation', name: 'Citation Guides', count: resources.filter(r => r.category === 'citation').length },
     { id: 'templates', name: 'Academic Templates', count: resources.filter(r => r.category === 'templates').length },
     { id: 'checklists', name: 'Proofreading Checklists', count: resources.filter(r => r.category === 'checklists').length },
-    { id: 'tutorials', name: 'Video Tutorials', count: resources.filter(r => r.category === 'tutorials').length },
+    { id: 'tutorials', name: 'Guided Walkthroughs', count: resources.filter(r => r.category === 'tutorials').length },
   ];
 
   const filteredResources = resources.filter(item => {
@@ -180,7 +188,7 @@ export default function Resources() {
                     </p>
                   </div>
                   <a 
-                    href="/api/downloads/complete-guide"
+                    href={`/api/downloads/${part.id}`}
                     download={`${part.filename}.pdf`}
                     className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1c3877] hover:underline pt-2 border-t border-slate-200/60"
                   >
@@ -288,17 +296,16 @@ export default function Resources() {
                     </div>
 
                     <div className="pt-4 border-t border-slate-100">
-                      {res.type === 'video' ? (
-                        <a
-                          href={res.downloadUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                      {res.type === 'video' || res.type === 'guide' ? (
+                        <button
+                          type="button"
+                          onClick={() => setShowWalkthrough(true)}
                           className="w-full inline-flex items-center justify-center gap-2 bg-[#1c3877] hover:bg-[#0f2047] text-white text-xs font-semibold py-2.5 px-4 rounded-lg transition-colors"
                         >
-                          <Video className="w-3.5 h-3.5" />
-                          <span>Watch Video Tutorial</span>
-                          <ExternalLink className="w-3 h-3 ml-1 opacity-70" />
-                        </a>
+                          <BookOpen className="w-3.5 h-3.5" />
+                          <span>Open Citation Walkthrough</span>
+                          <ArrowRight className="w-3 h-3 ml-1 opacity-70" />
+                        </button>
                       ) : (
                         <a
                           href={res.downloadUrl}
@@ -353,6 +360,71 @@ export default function Resources() {
         </div>
 
       </div>
+
+      {/* Interactive Guided Citation Walkthrough Modal */}
+      <Dialog open={showWalkthrough} onOpenChange={setShowWalkthrough}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-xl text-[#1c3877]">
+              Step-by-Step NALT Citation Walkthrough
+            </DialogTitle>
+            <DialogDescription>
+              Quick visual rules from the official NALT Uniform Format and Citation Guide (2021 Series No. 2).
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 text-xs text-slate-700 pt-2">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div className="font-serif font-bold text-slate-900">1. Reported Nigerian Case</div>
+              <p className="text-slate-600">Italicize party names, use <code className="bg-white px-1 rounded border">v</code> without a full stop, preserve law report bracket style, and omit full stops in abbreviations.</p>
+              <div className="p-2 bg-white rounded border border-slate-200 font-serif italic text-slate-900">
+                Fawehinmi v Abacha <span className="not-italic">[1996] 9 NWLR (Pt 475) 710, 745</span>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div className="font-serif font-bold text-slate-900">2. Constitution &amp; Codified Statutes</div>
+              <p className="text-slate-600">Write the 1999 Constitution in full on first mention; cite codified federal statutes with Cap and LFN 2004.</p>
+              <div className="p-2 bg-white rounded border border-slate-200 font-serif text-slate-900">
+                Constitution of the Federal Republic of Nigeria 1999 (as amended), s 33(1)<br />
+                Child Rights Act, Cap C50 Laws of the Federation of Nigeria 2004, s 12(1)
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div className="font-serif font-bold text-slate-900">3. Books vs. Bibliography Inversion</div>
+              <p className="text-slate-600">Footnotes list given name/initials first with pinpoint page; Bibliographies invert surname first and drop the pinpoint page.</p>
+              <div className="p-2 bg-white rounded border border-slate-200 font-serif text-slate-900">
+                <strong>Footnote:</strong> Bethel Uzoma Ihugba, <em>Introduction to Legal Research Method and Legal Writing</em> (Malthouse Press 2020) 45<br />
+                <strong>Bibliography:</strong> Ihugba BU, <em>Introduction to Legal Research Method and Legal Writing</em> (Malthouse Press 2020)
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div className="font-serif font-bold text-slate-900">4. Cross-References (ibid. &amp; n)</div>
+              <p className="text-slate-600">Use <code className="bg-white px-1 rounded border">ibid.</code> only for the immediately preceding single authority; use <code className="bg-white px-1 rounded border">(n X)</code> for earlier notes.</p>
+              <div className="p-2 bg-white rounded border border-slate-200 font-serif text-slate-900">
+                <sup>5</sup> ibid 52.<br />
+                <sup>8</sup> Ihugba (n 4) 110.
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-2">
+              <Link href="/generate">
+                <a className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1c3877] hover:bg-[#0f2047] text-white font-semibold">
+                  <span>Try Citation Generator</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              </Link>
+              <Link href="/chat">
+                <a className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">
+                  <span>Ask AI Assistant</span>
+                </a>
+              </Link>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

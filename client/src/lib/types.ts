@@ -55,7 +55,7 @@ export interface BlogPost {
 export interface Resource {
   title: string;
   description: string;
-  type: 'pdf' | 'docx' | 'video' | 'image';
+  type: 'pdf' | 'docx' | 'video' | 'image' | 'guide';
   size?: string;
   downloadUrl: string;
   category: string;

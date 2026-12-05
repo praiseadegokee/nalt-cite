@@ -207,49 +207,57 @@ export function getAvailableGuidelineParts(): GuidelinePart[] {
 export const resources: Resource[] = [
   {
     title: 'NALT Citation Quick Reference Guide',
-    description: 'A condensed version of the most common citation formats for quick reference.',
+    description: 'Condensed reference sheet covering NALT footnotes, cases, statutes, secondary sources, and bibliography rules.',
     type: 'pdf',
-    size: '2.4 MB',
+    size: '8 KB',
     downloadUrl: '/api/downloads/citation-quick-reference',
     category: 'citation'
   },
   {
     title: 'NALT vs. OSCOLA Comparison Chart',
-    description: 'Side-by-side comparison of Nigerian and Oxford citation styles for legal writing.',
+    description: 'Side-by-side comparison of Nigerian (NALT 2021) and Oxford (OSCOLA 4th Ed.) legal citation styles.',
     type: 'pdf',
-    size: '1.8 MB',
+    size: '6 KB',
     downloadUrl: '/api/downloads/nalt-oscola-comparison',
     category: 'citation'
   },
   {
+    title: 'OSCOLA 4th Edition Official Guide',
+    description: 'Complete Oxford University Standard for the Citation of Legal Authorities manual for comparative international referencing.',
+    type: 'pdf',
+    size: '437 KB',
+    downloadUrl: '/api/downloads/oscola-guide',
+    category: 'citation'
+  },
+  {
     title: 'Undergraduate Essay Template',
-    description: 'Pre-formatted Word document with proper NALT citation styles and margin settings.',
+    description: 'Pre-formatted Word (.docx) document configured with NALT A4 margins (38mm left), Times New Roman 12pt, preliminaries, and 5 chapters.',
     type: 'docx',
-    size: '536 KB',
+    size: '5 KB',
     downloadUrl: '/api/downloads/undergraduate-template',
     category: 'templates'
   },
   {
     title: 'Master\'s Dissertation Template',
-    description: 'Complete template with sections, formatting, and citation styles for postgraduate work.',
+    description: 'Postgraduate LL.M. Word (.docx) template with NALT margins, single-spaced abstract guide, 5-chapter doctrinal outline, and bibliography sections.',
     type: 'docx',
-    size: '782 KB',
+    size: '5 KB',
     downloadUrl: '/api/downloads/masters-template',
     category: 'templates'
   },
   {
     title: 'Citation Proofreading Checklist',
-    description: 'Comprehensive checklist to ensure all your citations comply with NALT standards.',
+    description: 'Pre-submission checklist verifying paper margins, Roman/Arabic pagination, abstract rules, italics, and bibliography ordering.',
     type: 'pdf',
-    size: '420 KB',
+    size: '5 KB',
     downloadUrl: '/api/downloads/citation-checklist',
     category: 'checklists'
   },
   {
-    title: 'NALT Citation Video Tutorials',
-    description: 'A series of instructional videos demonstrating how to correctly format various citation types.',
-    type: 'video',
-    downloadUrl: '/resources/videos',
+    title: 'Interactive Citation Walkthrough',
+    description: 'Step-by-step formatting examples for Nigerian reported/unreported cases, Cap LFN statutes, journal articles, and cross-references.',
+    type: 'guide',
+    downloadUrl: '#walkthrough',
     category: 'tutorials'
   }
 ];

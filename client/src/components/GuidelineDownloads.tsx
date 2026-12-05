@@ -115,7 +115,7 @@ export default function GuidelineDownloads() {
                     </CardContent>
                     <CardFooter className="pt-2 flex flex-wrap gap-3 justify-end border-t border-gray-100 bg-gray-50/50 p-4">
                       <Button size="lg" className="gap-2 shadow-sm" asChild>
-                        <a href={`/api/downloads/${completeGuide.filename}`} download>
+                        <a href={`/api/downloads/${completeGuide.id}`} download={`${completeGuide.filename}.pdf`}>
                           <Download className="h-4 w-4" />
                           Download Complete Guide
                         </a>
@@ -160,7 +160,7 @@ export default function GuidelineDownloads() {
                           PDF Document
                         </span>
                         <Button variant="outline" size="sm" className="gap-2 font-medium" asChild>
-                          <a href={`/api/downloads/${part.filename}`} download>
+                          <a href={`/api/downloads/${part.id}`} download={`${part.filename}.pdf`}>
                             <Download className="h-3.5 w-3.5" />
                             Download Section {index + 1}
                           </a>

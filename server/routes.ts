@@ -739,7 +739,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'part3': 'NALT Uniform Format and Citation Guide (Part Three - NALT Citation Guidelines for Style of Referencing).pdf',
         'part4': 'NALT Uniform Format and Citation Guide (Part Four - Format for Articles in Journal for Publication).pdf',
         'oscola-guide': 'OSCOLA_Guide.pdf',
-        'nalt-guide': 'NALT_Guide.pdf'
+        'nalt-guide': 'NALT_Guide.pdf',
+        'citation-quick-reference': 'citation-quick-reference.pdf',
+        'nalt-oscola-comparison': 'nalt-oscola-comparison.pdf',
+        'undergraduate-template': 'undergraduate-template.docx',
+        'masters-template': 'masters-template.docx',
+        'citation-checklist': 'citation-checklist.pdf'
       };
       
       const pdfsDir = path.resolve(process.cwd(), 'public/pdfs');
