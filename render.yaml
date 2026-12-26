@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: nalt-cite
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      # Optional: add ADMIN_API_KEY in the Render dashboard to enable /admin login in production.
+      # When omitted, all /admin routes and write endpoints remain disabled (403).
