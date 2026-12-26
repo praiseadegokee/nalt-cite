@@ -89,11 +89,12 @@ export default function FeaturesSection() {
 
             <div className="pt-8 mt-6 border-t border-slate-100 flex items-center justify-between">
               <span className="text-xs text-slate-400 font-mono">13+ Source Archetypes</span>
-              <Link href="/citation-generator">
-                <a className="inline-flex items-center gap-2 bg-[#1c3877] hover:bg-[#0f2047] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-xs">
-                  <span>Launch Generator</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </a>
+              <Link
+                href="/citation-generator"
+                className="inline-flex items-center gap-2 bg-[#1c3877] hover:bg-[#0f2047] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-xs"
+              >
+                <span>Launch Generator</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
@@ -142,11 +143,12 @@ export default function FeaturesSection() {
 
             <div className="pt-8 mt-6 border-t border-slate-100 flex items-center justify-between">
               <span className="text-xs text-slate-400 font-mono">NALT &amp; OSCOLA Knowledge Base</span>
-              <Link href="/chat">
-                <a className="inline-flex items-center gap-2 bg-[#0f2047] hover:bg-[#1c3877] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-xs">
-                  <span>Open Research Studio</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </a>
+              <Link
+                href="/chat"
+                className="inline-flex items-center gap-2 bg-[#0f2047] hover:bg-[#1c3877] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-xs"
+              >
+                <span>Open Research Studio</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
@@ -165,95 +167,99 @@ export default function FeaturesSection() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             
             {/* Archive 1: Legal Glossary */}
-            <Link href="/glossary">
-              <a className="p-5 bg-white border border-slate-200 rounded-xl hover:border-[#1c3877]/60 hover:shadow-xs transition-all duration-150 flex flex-col justify-between group h-full">
-                <div className="space-y-3">
-                  <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#1c3877] group-hover:bg-[#1c3877] group-hover:text-white transition-colors flex items-center justify-center">
-                    <Library className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h5 className="text-sm font-serif font-bold text-slate-900 group-hover:text-[#1c3877] transition-colors">
-                      Legal Glossary
-                    </h5>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      123 authoritative definitions spanning Latin maxims, citation abbreviations, and procedural terminology.
-                    </p>
-                  </div>
+            <Link
+              href="/glossary"
+              className="p-5 bg-white border border-slate-200 rounded-xl hover:border-[#1c3877]/60 hover:shadow-xs transition-all duration-150 flex flex-col justify-between group h-full"
+            >
+              <div className="space-y-3">
+                <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#1c3877] group-hover:bg-[#1c3877] group-hover:text-white transition-colors flex items-center justify-center">
+                  <Library className="w-4 h-4" />
                 </div>
-                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-[#1c3877]">
-                  <span>Search Glossary</span>
-                  <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                <div>
+                  <h5 className="text-sm font-serif font-bold text-slate-900 group-hover:text-[#1c3877] transition-colors">
+                    Legal Glossary
+                  </h5>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    123 authoritative definitions spanning Latin maxims, citation abbreviations, and procedural terminology.
+                  </p>
                 </div>
-              </a>
+              </div>
+              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-[#1c3877]">
+                <span>Search Glossary</span>
+                <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+              </div>
             </Link>
 
             {/* Archive 2: FAQ Repository */}
-            <Link href="/faq">
-              <a className="p-5 bg-white border border-slate-200 rounded-xl hover:border-[#1c3877]/60 hover:shadow-xs transition-all duration-150 flex flex-col justify-between group h-full">
-                <div className="space-y-3">
-                  <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#1c3877] group-hover:bg-[#1c3877] group-hover:text-white transition-colors flex items-center justify-center">
-                    <HelpCircle className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h5 className="text-sm font-serif font-bold text-slate-900 group-hover:text-[#1c3877] transition-colors">
-                      Rules & FAQ Database
-                    </h5>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      171 categorized answers addressing recurring formatting hurdles in Nigerian cases, statutes, and treaties.
-                    </p>
-                  </div>
+            <Link
+              href="/faq"
+              className="p-5 bg-white border border-slate-200 rounded-xl hover:border-[#1c3877]/60 hover:shadow-xs transition-all duration-150 flex flex-col justify-between group h-full"
+            >
+              <div className="space-y-3">
+                <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#1c3877] group-hover:bg-[#1c3877] group-hover:text-white transition-colors flex items-center justify-center">
+                  <HelpCircle className="w-4 h-4" />
                 </div>
-                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-[#1c3877]">
-                  <span>Explore FAQs</span>
-                  <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                <div>
+                  <h5 className="text-sm font-serif font-bold text-slate-900 group-hover:text-[#1c3877] transition-colors">
+                    Rules & FAQ Database
+                  </h5>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    171 categorized answers addressing recurring formatting hurdles in Nigerian cases, statutes, and treaties.
+                  </p>
                 </div>
-              </a>
+              </div>
+              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-[#1c3877]">
+                <span>Explore FAQs</span>
+                <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+              </div>
             </Link>
 
             {/* Archive 3: Legal Writing Blog */}
-            <Link href="/blog">
-              <a className="p-5 bg-white border border-slate-200 rounded-xl hover:border-[#1c3877]/60 hover:shadow-xs transition-all duration-150 flex flex-col justify-between group h-full">
-                <div className="space-y-3">
-                  <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#1c3877] group-hover:bg-[#1c3877] group-hover:text-white transition-colors flex items-center justify-center">
-                    <Newspaper className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h5 className="text-sm font-serif font-bold text-slate-900 group-hover:text-[#1c3877] transition-colors">
-                      Scholarship & Blog
-                    </h5>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      26 analytical articles covering Nigerian dissertation structure, OSCOLA comparisons, and legal writing tips.
-                    </p>
-                  </div>
+            <Link
+              href="/blog"
+              className="p-5 bg-white border border-slate-200 rounded-xl hover:border-[#1c3877]/60 hover:shadow-xs transition-all duration-150 flex flex-col justify-between group h-full"
+            >
+              <div className="space-y-3">
+                <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#1c3877] group-hover:bg-[#1c3877] group-hover:text-white transition-colors flex items-center justify-center">
+                  <Newspaper className="w-4 h-4" />
                 </div>
-                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-[#1c3877]">
-                  <span>Read Articles</span>
-                  <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                <div>
+                  <h5 className="text-sm font-serif font-bold text-slate-900 group-hover:text-[#1c3877] transition-colors">
+                    Scholarship & Blog
+                  </h5>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    26 analytical articles covering Nigerian dissertation structure, OSCOLA comparisons, and legal writing tips.
+                  </p>
                 </div>
-              </a>
+              </div>
+              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-[#1c3877]">
+                <span>Read Articles</span>
+                <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+              </div>
             </Link>
 
             {/* Archive 4: Downloadable Manuals */}
-            <Link href="/resources">
-              <a className="p-5 bg-white border border-slate-200 rounded-xl hover:border-[#1c3877]/60 hover:shadow-xs transition-all duration-150 flex flex-col justify-between group h-full">
-                <div className="space-y-3">
-                  <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#1c3877] group-hover:bg-[#1c3877] group-hover:text-white transition-colors flex items-center justify-center">
-                    <FolderDown className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h5 className="text-sm font-serif font-bold text-slate-900 group-hover:text-[#1c3877] transition-colors">
-                      Guides & Resources
-                    </h5>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      Download complete official PDFs, referencing cheat sheets, and style templates for offline academic study.
-                    </p>
-                  </div>
+            <Link
+              href="/resources"
+              className="p-5 bg-white border border-slate-200 rounded-xl hover:border-[#1c3877]/60 hover:shadow-xs transition-all duration-150 flex flex-col justify-between group h-full"
+            >
+              <div className="space-y-3">
+                <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#1c3877] group-hover:bg-[#1c3877] group-hover:text-white transition-colors flex items-center justify-center">
+                  <FolderDown className="w-4 h-4" />
                 </div>
-                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-[#1c3877]">
-                  <span>Access Resources</span>
-                  <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                <div>
+                  <h5 className="text-sm font-serif font-bold text-slate-900 group-hover:text-[#1c3877] transition-colors">
+                    Guides & Resources
+                  </h5>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Download complete official PDFs, referencing cheat sheets, and style templates for offline academic study.
+                  </p>
                 </div>
-              </a>
+              </div>
+              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-[#1c3877]">
+                <span>Access Resources</span>
+                <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+              </div>
             </Link>
 
           </div>

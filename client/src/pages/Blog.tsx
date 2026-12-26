@@ -27,7 +27,7 @@ export default function Blog() {
   const [showAllPosts, setShowAllPosts] = useState(false);
 
   // Fetch blog posts from the API
-  const { data: posts, isLoading } = useQuery({
+  const { data: posts, isLoading } = useQuery<BlogPost[]>({
     queryKey: ['/api/blog/posts'],
     queryFn: async () => {
       const response = await fetch('/api/blog/posts');
@@ -54,7 +54,7 @@ export default function Blog() {
   });
 
   // Get unique categories
-  const categories = Array.from(new Set(posts?.map((post: BlogPost) => post.category) || []));
+  const categories: string[] = Array.from(new Set(posts?.map((post: BlogPost) => post.category) || []));
 
   // Get posts to display
   const postsToShow = showAllPosts ? filteredPosts : filteredPosts.slice(0, 6);
@@ -209,12 +209,10 @@ export default function Blog() {
                         </span>
                       </div>
 
-                      <Link href={`/blog/${featuredPost.id}`}>
-                        <a className="block group/title">
-                          <h2 className="text-xl sm:text-2xl lg:text-3xl font-serif font-bold text-slate-900 group-hover/title:text-[#1c3877] transition-colors leading-tight">
-                            {featuredPost.title}
-                          </h2>
-                        </a>
+                      <Link href={`/blog/${featuredPost.id}`} className="block group/title">
+                        <h2 className="text-xl sm:text-2xl lg:text-3xl font-serif font-bold text-slate-900 group-hover/title:text-[#1c3877] transition-colors leading-tight">
+                          {featuredPost.title}
+                        </h2>
                       </Link>
 
                       <p className="text-slate-600 text-sm sm:text-base leading-relaxed text-justify font-sans line-clamp-3">
@@ -236,11 +234,12 @@ export default function Blog() {
                         </div>
                       </div>
 
-                      <Link href={`/blog/${featuredPost.id}`}>
-                        <a className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1c3877] group-hover:text-[#0f2047]">
-                          <span>Read Full Article</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </a>
+                      <Link
+                        href={`/blog/${featuredPost.id}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1c3877] group-hover:text-[#0f2047]"
+                      >
+                        <span>Read Full Article</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
                   </div>

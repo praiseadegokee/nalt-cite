@@ -46,19 +46,21 @@ export default function CtaSection() {
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row justify-center gap-3.5 pt-4">
-            <Link href="/citation-generator">
-              <a className="inline-flex items-center justify-center gap-2 bg-white text-[#1c3877] hover:bg-slate-100 font-semibold text-sm px-6 py-3.5 rounded-lg shadow-sm transition-all duration-150">
-                <Scale className="h-4 w-4 text-[#1c3877]" />
-                <span>Launch Citation Generator</span>
-                <ArrowRight className="h-4 w-4 text-[#1c3877]/60" />
-              </a>
+            <Link
+              href="/citation-generator"
+              className="inline-flex items-center justify-center gap-2 bg-white text-[#1c3877] hover:bg-slate-100 font-semibold text-sm px-6 py-3.5 rounded-lg shadow-sm transition-all duration-150"
+            >
+              <Scale className="h-4 w-4 text-[#1c3877]" />
+              <span>Launch Citation Generator</span>
+              <ArrowRight className="h-4 w-4 text-[#1c3877]/60" />
             </Link>
 
-            <Link href="/chat">
-              <a className="inline-flex items-center justify-center gap-2 bg-[#0f2047]/80 hover:bg-[#0f2047] text-white border border-white/20 font-semibold text-sm px-6 py-3.5 rounded-lg shadow-sm transition-all duration-150">
-                <Sparkles className="h-4 w-4 text-blue-300" />
-                <span>Consult NALT AI Assistant</span>
-              </a>
+            <Link
+              href="/chat"
+              className="inline-flex items-center justify-center gap-2 bg-[#0f2047]/80 hover:bg-[#0f2047] text-white border border-white/20 font-semibold text-sm px-6 py-3.5 rounded-lg shadow-sm transition-all duration-150"
+            >
+              <Sparkles className="h-4 w-4 text-blue-300" />
+              <span>Consult NALT AI Assistant</span>
             </Link>
           </div>
 

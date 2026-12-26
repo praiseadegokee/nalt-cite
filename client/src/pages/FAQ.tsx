@@ -251,11 +251,12 @@ export default function FAQPage() {
               <p className="text-xs text-blue-100/80 leading-relaxed font-sans">
                 Cannot find your exact citation dilemma in the FAQ list? The NALT AI Assistant has ingested the complete 2021 Bluebook.
               </p>
-              <Link href="/chat">
-                <a className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-white/10 hover:bg-white/20 px-3.5 py-2 rounded-lg border border-white/15 transition-colors">
-                  <span>Open NALT AI Studio</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </a>
+              <Link
+                href="/chat"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-white/10 hover:bg-white/20 px-3.5 py-2 rounded-lg border border-white/15 transition-colors"
+              >
+                <span>Open NALT AI Studio</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>

@@ -76,11 +76,12 @@ export default function BlogPost() {
         <div className="max-w-md mx-auto p-8 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-4">
           <h2 className="text-xl font-serif font-bold text-slate-900">Article Not Found</h2>
           <p className="text-xs text-slate-500">The scholarly article you requested does not exist or has been moved.</p>
-          <Link href="/blog">
-            <a className="inline-flex items-center gap-2 px-4 py-2 bg-[#1c3877] text-white text-xs font-semibold rounded-lg">
-              <ChevronLeft className="w-4 h-4" />
-              <span>Back to Articles</span>
-            </a>
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#1c3877] text-white text-xs font-semibold rounded-lg"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            <span>Back to Articles</span>
           </Link>
         </div>
       </div>
@@ -93,11 +94,12 @@ export default function BlogPost() {
         
         {/* Back navigation & Share action */}
         <div className="flex items-center justify-between">
-          <Link href="/blog">
-            <a className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#1c3877] transition-colors">
-              <ChevronLeft className="w-4 h-4" />
-              <span>Back to All Articles</span>
-            </a>
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#1c3877] transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            <span>Back to All Articles</span>
           </Link>
 
           <Button
@@ -180,11 +182,12 @@ export default function BlogPost() {
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
               <span>Complies with NALT Uniform Format and Citation Guide (2021)</span>
             </div>
-            <Link href="/citation-generator">
-              <a className="inline-flex items-center gap-1 text-[#1c3877] font-semibold hover:underline">
-                <span>Try citing in NALT format</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
+            <Link
+              href="/citation-generator"
+              className="inline-flex items-center gap-1 text-[#1c3877] font-semibold hover:underline"
+            >
+              <span>Try citing in NALT format</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>

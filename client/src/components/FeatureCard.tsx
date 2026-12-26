@@ -33,11 +33,12 @@ export default function FeatureCard({
       </div>
 
       <div className="pt-4 border-t border-slate-100">
-        <Link href={link}>
-          <a className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1c3877] group-hover:text-[#0f2047] transition-colors">
-            <span>{linkText}</span>
-            <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
-          </a>
+        <Link
+          href={link}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1c3877] group-hover:text-[#0f2047] transition-colors"
+        >
+          <span>{linkText}</span>
+          <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
         </Link>
       </div>
     </div>

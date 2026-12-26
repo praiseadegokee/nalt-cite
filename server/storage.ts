@@ -156,7 +156,12 @@ export class MemStorage implements IStorage {
         if (Array.isArray(data.faqCategories)) {
           data.faqCategories.forEach((cat: InsertFaqCategory, idx: number) => {
             const id = this.nextId.faqCategories++;
-            this.faqCategories.set(id, { ...cat, id });
+            this.faqCategories.set(id, {
+              ...cat,
+              id,
+              description: cat.description ?? null,
+              order: cat.order ?? 0,
+            });
             categoryMap.set(idx + 1, id);
           });
         }
@@ -165,8 +170,8 @@ export class MemStorage implements IStorage {
         if (Array.isArray(data.faqItems)) {
           data.faqItems.forEach((faq: InsertFaqItem) => {
             const id = this.nextId.faqItems++;
-            const categoryId = categoryMap.get(faq.categoryId) || faq.categoryId || 1;
-            this.faqItems.set(id, { ...faq, id, categoryId });
+            const categoryId = (faq.categoryId ? categoryMap.get(faq.categoryId) : undefined) ?? faq.categoryId ?? 1;
+            this.faqItems.set(id, { ...faq, id, categoryId, order: faq.order ?? 0 });
           });
         }
 
@@ -486,6 +491,7 @@ export class MemStorage implements IStorage {
     const faqItem: FaqItem = { 
       ...item, 
       id,
+      categoryId: item.categoryId ?? 1,
       order: item.order ?? 0,
     };
     this.faqItems.set(id, faqItem);
@@ -504,7 +510,7 @@ export class MemStorage implements IStorage {
       ...existingItem,
       question: item.question,
       answer: item.answer,
-      categoryId: item.categoryId,
+      categoryId: item.categoryId ?? existingItem.categoryId,
       order: item.order ?? existingItem.order,
     };
     
@@ -567,7 +573,11 @@ export class MemStorage implements IStorage {
 
   async createDocumentChunk(insertChunk: InsertDocumentChunk): Promise<DocumentChunk> {
     const id = this.nextId.documentChunks++;
-    const chunk: DocumentChunk = { ...insertChunk, id };
+    const chunk: DocumentChunk = {
+      ...insertChunk,
+      id,
+      embedding: insertChunk.embedding ?? null,
+    };
     this.documentChunks.set(id, chunk);
     return chunk;
   }
@@ -662,6 +672,7 @@ export class MemStorage implements IStorage {
     const message: ChatMessage = { 
       ...insertMessage, 
       id,
+      sources: insertMessage.sources ?? null,
       createdAt: new Date()
     };
     this.chatMessages.set(id, message);

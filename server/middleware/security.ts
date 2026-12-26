@@ -212,11 +212,11 @@ export function createRateLimiter(options: { windowMs: number; max: number; mess
   // Periodically prune expired buckets
   const timer = setInterval(() => {
     const now = Date.now();
-    for (const [key, entry] of store.entries()) {
+    store.forEach((entry, key) => {
       if (entry.resetAt <= now) {
         store.delete(key);
       }
-    }
+    });
   }, options.windowMs);
   timer.unref?.();
 

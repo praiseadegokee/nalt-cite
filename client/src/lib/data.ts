@@ -65,21 +65,25 @@ export const features: Feature[] = [
 // Glossary terms
 export const glossaryTerms: GlossaryTerm[] = [
   {
+    id: 1,
     term: 'Ab Initio',
     definition: 'Latin term meaning "from the beginning" or "from inception." In legal contexts, it is used to indicate that something was invalid, void, or otherwise ineffective from the very start.',
     category: 'legal',
   },
   {
+    id: 2,
     term: 'Abbreviation',
     definition: 'A shortened form of a written word or phrase used in a citation. The NALT Guide provides specific rules for standard abbreviations of legal sources, journals, and courts.',
     category: 'citation',
   },
   {
+    id: 3,
     term: 'Academic Journal',
     definition: 'A scholarly periodical publication containing articles written by researchers, professors, and other experts. Legal academic journals publish articles on legal analysis, legal developments, and jurisprudence.',
     category: 'research',
   },
   {
+    id: 4,
     term: 'All Nigeria Law Reports (All NLR)',
     definition: 'A series of law reports that contain selected judgments of Nigerian courts. Citations to All NLR include the year, volume, and page number.',
     category: 'citation',
@@ -89,22 +93,37 @@ export const glossaryTerms: GlossaryTerm[] = [
 // FAQ items
 export const faqItems: FAQ[] = [
   {
+    id: 1,
+    categoryId: 1,
+    order: 1,
     question: 'What is the NALT Citation Guide?',
     answer: 'The NALT Citation Guide is the official standard published by the Nigerian Association of Law Teachers for formatting legal citations in academic writing, research papers, and publications in Nigeria. It provides comprehensive rules for citing various legal sources including cases, statutes, books, journal articles, and other materials relevant to Nigerian legal scholarship.',
   },
   {
+    id: 2,
+    categoryId: 1,
+    order: 2,
     question: 'How does NALT citation differ from OSCOLA?',
     answer: 'While NALT citation format shares some similarities with the Oxford Standard for Citation of Legal Authorities (OSCOLA), it has been specifically adapted for the Nigerian legal system. Key differences include specialized rules for citing Nigerian cases, statutes, and legal materials, as well as variations in punctuation, abbreviation conventions, and formatting requirements tailored to Nigerian legal scholarship practices.',
   },
   {
+    id: 3,
+    categoryId: 1,
+    order: 3,
     question: 'How do I cite Nigerian court cases?',
     answer: 'Nigerian court cases should be cited following this format: <i>Case Name</i> [Year] Volume Law Report Abbreviation Starting Page. For example: <i>Garba v. University of Maiduguri</i> [1986] 1 NWLR (Pt 18) 550. If citing a specific page, add the page number after the starting page, e.g., <i>Garba v. University of Maiduguri</i> [1986] 1 NWLR (Pt 18) 550, 575.',
   },
   {
+    id: 4,
+    categoryId: 1,
+    order: 4,
     question: 'When should I use ibid, supra, and op cit?',
     answer: 'Under NALT citation rules:<br><br><strong>Ibid</strong> (meaning "in the same place") is used when referencing the exact same source as in the immediately preceding footnote.<br><br><strong>Supra</strong> (meaning "above") is used to refer to a source cited earlier but not in the immediately preceding footnote. Format: Author Surname, supra note X, at [page].<br><br><strong>Op cit</strong> is generally not recommended in NALT citation format; use supra instead.',
   },
   {
+    id: 5,
+    categoryId: 1,
+    order: 5,
     question: 'How do I format a bibliography in NALT style?',
     answer: 'A NALT bibliography should be divided into sections for different types of sources (e.g., Cases, Legislation, Books, Journal Articles, etc.). Within each section, entries should be alphabetically arranged. Unlike footnotes, bibliography entries place the author\'s surname first, followed by initials. For example, a book in footnotes appears as "O Oyewo, <i>Constitutional Law in Nigeria</i> (2nd edn, University Press 2018)" but in a bibliography would be "Oyewo, O, <i>Constitutional Law in Nigeria</i> (2nd edn, University Press 2018)".',
   },

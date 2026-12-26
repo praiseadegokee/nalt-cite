@@ -44,12 +44,10 @@ export default function BlogCard({ post }: BlogCardProps) {
           </div>
           
           {/* Title */}
-          <Link href={`/blog/${post.id}`}>
-            <a className="block group/title">
-              <h3 className="text-base sm:text-lg font-serif font-bold text-slate-900 line-clamp-2 group-hover/title:text-[#1c3877] transition-colors leading-snug">
-                {post.title}
-              </h3>
-            </a>
+          <Link href={`/blog/${post.id}`} className="block group/title">
+            <h3 className="text-base sm:text-lg font-serif font-bold text-slate-900 line-clamp-2 group-hover/title:text-[#1c3877] transition-colors leading-snug">
+              {post.title}
+            </h3>
           </Link>
           
           {/* Excerpt with text-justify */}

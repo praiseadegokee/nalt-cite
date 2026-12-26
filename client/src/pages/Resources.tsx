@@ -158,11 +158,12 @@ export default function Resources() {
                   <span>Download Complete Guide (Full PDF)</span>
                 </a>
 
-                <Link href="/citation-generator">
-                  <a className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-4 py-3 rounded-lg transition-colors">
-                    <span>Use Interactive Generator</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
+                <Link
+                  href="/citation-generator"
+                  className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-4 py-3 rounded-lg transition-colors"
+                >
+                  <span>Use Interactive Generator</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>
@@ -350,12 +351,13 @@ export default function Resources() {
             </div>
           </div>
 
-          <Link href="/chat">
-            <a className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#1c3877] hover:bg-blue-900 text-xs font-semibold text-white transition-colors border border-white/10 shrink-0">
-              <Sparkles className="w-3.5 h-3.5 text-blue-200" />
-              <span>Open Research Studio</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </a>
+          <Link
+            href="/chat"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#1c3877] hover:bg-blue-900 text-xs font-semibold text-white transition-colors border border-white/10 shrink-0"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-blue-200" />
+            <span>Open Research Studio</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
@@ -410,16 +412,18 @@ export default function Resources() {
             </div>
 
             <div className="flex flex-wrap gap-2 pt-2">
-              <Link href="/generate">
-                <a className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1c3877] hover:bg-[#0f2047] text-white font-semibold">
-                  <span>Try Citation Generator</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </a>
+              <Link
+                href="/generate"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1c3877] hover:bg-[#0f2047] text-white font-semibold"
+              >
+                <span>Try Citation Generator</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
-              <Link href="/chat">
-                <a className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">
-                  <span>Ask AI Assistant</span>
-                </a>
+              <Link
+                href="/chat"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold"
+              >
+                <span>Ask AI Assistant</span>
               </Link>
             </div>
           </div>

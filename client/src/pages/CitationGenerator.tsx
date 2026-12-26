@@ -76,11 +76,12 @@ function CitationGeneratorContent() {
                 <li><strong className="text-slate-800">Authors:</strong> Single author cited with First initial and Surname; 3+ authors use et al. or full listing in bibliography.</li>
               </ul>
               <div className="pt-2 border-t border-slate-100">
-                <Link href="/chat">
-                  <a className="inline-flex items-center gap-1 text-[#1c3877] font-semibold hover:underline">
-                    <span>Need help with an unusual source? Ask the NALT AI Assistant</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
+                <Link
+                  href="/chat"
+                  className="inline-flex items-center gap-1 text-[#1c3877] font-semibold hover:underline"
+                >
+                  <span>Need help with an unusual source? Ask the NALT AI Assistant</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>
