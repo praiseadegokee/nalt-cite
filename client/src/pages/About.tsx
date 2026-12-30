@@ -173,8 +173,8 @@ export default function About() {
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed text-justify">
               NALT Cite is an independent digital reference platform built to support adherence to the NALT Uniform Format and Citation Guide. Researchers should always confirm any faculty-specific style variations with their project supervisor or journal editor. Have feedback or corrections? Reach us at{' '}
-              <a href="mailto:contact@naltcite.org" className="text-[#1c3877] font-semibold hover:underline">
-                contact@naltcite.org
+              <a href="mailto:contact@naltcite.com" className="text-[#1c3877] font-semibold hover:underline">
+                contact@naltcite.com
               </a>.
             </p>
           </div>

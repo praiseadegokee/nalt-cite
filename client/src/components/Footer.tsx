@@ -178,10 +178,10 @@ export default function Footer() {
               <p className="flex items-center">
                 <Mail className="h-4 w-4 mr-2 shrink-0 text-slate-400" />
                 <a
-                  href="mailto:contact@naltcite.org"
+                  href="mailto:contact@naltcite.com"
                   className="hover:text-white transition-colors"
                 >
-                  contact@naltcite.org
+                  contact@naltcite.com
                 </a>
               </p>
             </address>

@@ -3,6 +3,7 @@ import { CitationProvider, useCitation } from '@/context/CitationContext';
 import { useCitationForm, CitationFormValues } from '@/hooks/citation/useCitationForm';
 import CitationFormContainer from '@/components/citation/CitationFormContainer';
 import CitationResult from '@/components/citation/CitationResult';
+import AutoCiteBar from '@/components/citation/AutoCiteBar';
 import { useSEO } from '@/hooks/use-seo';
 import { ShieldCheck, BookOpen, Sparkles, Scale, FileText, ArrowRight } from 'lucide-react';
 import { Link } from 'wouter';
@@ -58,6 +59,11 @@ function CitationGeneratorContent() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Form Controls (7 cols on desktop) */}
           <div className="lg:col-span-7 space-y-6">
+            <AutoCiteBar
+              form={form}
+              onAutoFilled={(values) => updateLivePreview(values)}
+            />
+
             <CitationFormContainer 
               form={form} 
               onSubmit={onSubmit} 

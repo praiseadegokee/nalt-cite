@@ -149,6 +149,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ status: "ok", message: "NALT Cite API is running" });
   });
 
+  // Auto-Cite metadata lookup endpoint (DOI / ISBN / URL / Nigerian Statutes)
+  const autoCiteLimiter = createRateLimiter({
+    windowMs: 60 * 1000, // 1 minute
+    max: 30,
+    message: "Too many Auto-Cite lookups. Please wait a moment and try again.",
+  });
+
+  app.get(`${apiPrefix}/statutes`, async (_req: Request, res: Response) => {
+    const { NIGERIAN_STATUTES } = await import("./services/autoCiteService");
+    res.json(NIGERIAN_STATUTES);
+  });
+
+  app.post(`${apiPrefix}/auto-cite`, autoCiteLimiter, async (req: Request, res: Response) => {
+    try {
+      const query = typeof req.body?.query === "string" ? req.body.query.trim() : "";
+      if (!query) {
+        return res.status(400).json({ message: "Please enter a DOI, ISBN, URL, or statute name." });
+      }
+      if (query.length > 1000) {
+        return res.status(400).json({ message: "Input is too long. Maximum 1,000 characters." });
+      }
+      const { resolveAutoCite } = await import("./services/autoCiteService");
+      const result = await resolveAutoCite(query);
+      res.json(result);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to extract citation metadata.";
+      res.status(422).json({ message });
+    }
+  });
+
   // Admin authentication endpoints
   const adminLoginLimiter = createRateLimiter({
     windowMs: 15 * 60 * 1000, // 15 minutes
