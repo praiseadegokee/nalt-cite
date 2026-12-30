@@ -280,31 +280,68 @@ export class CaseCitationFormatter extends CitationFormatter {
 }
 
 /**
+ * Shared NALT-compliant statute formatter used by both footnotes and table of statutes.
+ * - CFRN 1999 (as amended) -> "Constitution of the Federal Republic of Nigeria 1999 (as amended)"
+ * - Codified Nigerian Acts with Cap -> "Child's Rights Act, Cap C50 Laws of the Federation of Nigeria 2004"
+ * - Uncodified Nigerian Acts -> "Companies and Allied Matters Act 2020"
+ * - Foreign statutes -> "Human Rights Act 1998 (UK)"
+ */
+export function formatNaltStatute(fields: Partial<StatuteFields>, includeSection: boolean = true): string {
+  const rawTitle = (fields.statuteTitle || '').trim();
+  const year = (fields.year || '').trim();
+  const cap = (fields.cap || '').trim().replace(/^cap\.?\s*/i, '');
+  const jurisdiction = (fields.jurisdiction || '').trim();
+  const isNigeria = !jurisdiction || /^nigeria$/i.test(jurisdiction);
+  const isConstitution = /constitution of the federal republic of nigeria/i.test(rawTitle);
+
+  let citation = '';
+
+  if (isConstitution) {
+    // Strip trailing "(as amended)" or existing year so we place year before "(as amended)"
+    const hasAsAmended = /\(as amended\)/i.test(rawTitle);
+    const baseTitle = rawTitle
+      .replace(/\s*\(as amended\)\s*/gi, '')
+      .replace(/\b1999\b|\b1979\b|\b1963\b/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    citation = year ? `${baseTitle} ${year}` : baseTitle;
+    if (hasAsAmended || /\b1999\b/.test(rawTitle) || year === '1999') {
+      citation += ' (as amended)';
+    }
+  } else if (cap && isNigeria) {
+    const cleanTitle = rawTitle.replace(/,\s*$/, '');
+    const lfnYear = year && /^20\d{2}$/.test(year) && Number(year) >= 2004 ? year : '2004';
+    citation = `${cleanTitle}, Cap ${cap} Laws of the Federation of Nigeria ${lfnYear}`;
+  } else {
+    citation = rawTitle;
+    if (year && !rawTitle.includes(year)) {
+      citation += ` ${year}`;
+    }
+    if (cap) {
+      citation += `, Cap ${cap}`;
+    }
+    if (!isNigeria) {
+      citation += ` (${jurisdiction})`;
+    }
+  }
+
+  if (includeSection && fields.section) {
+    const cleanSection = fields.section.trim().replace(/^s\.?\s*/i, '');
+    if (cleanSection) {
+      citation += `, s ${cleanSection}`;
+    }
+  }
+
+  return citation;
+}
+
+/**
  * Statute citation formatter
  */
 export class StatuteCitationFormatter extends CitationFormatter {
   format(fields: StatuteFields): string {
-    // Start with statute title
-    let citation = `${fields.statuteTitle}`;
-    
-    // Add year if provided
-    if (fields.year) {
-      citation += ` ${fields.year}`;
-    }
-    
-    // Add cap if provided
-    if (fields.cap) {
-      citation += ` Cap ${fields.cap}`;
-    }
-    
-    // Add jurisdiction
-    citation += ` (${fields.jurisdiction})`;
-    
-    // Add section if provided
-    if (fields.section) {
-      citation += `, s ${fields.section}`;
-    }
-    
+    let citation = formatNaltStatute(fields, true);
+
     // Add online access information if applicable
     if (fields.isOnlineSource && fields.webAddress) {
       citation += ` &lt;${fields.webAddress}&gt;`;
@@ -323,19 +360,33 @@ export class StatuteCitationFormatter extends CitationFormatter {
  */
 export class OnlineSourceCitationFormatter extends CitationFormatter {
   format(fields: OnlineSourceFields): string {
-    // Start with author and title
-    let citation = `${formatAuthors(fields.authors)}, '${fields.title}'`;
-    
-    // Add publisher if provided
-    if (fields.publisher) {
-      citation += ` (${fields.publisher},`;
-    } else {
-      citation += ` (`;
+    const validAuthors = (fields.authors || []).filter(
+      (a) => a && ((a.lastName && a.lastName.trim()) || (a.firstName && a.firstName.trim()))
+    );
+    const authorPart = validAuthors.length > 0 ? `${formatAuthors(validAuthors)}, ` : '';
+    let citation = `${authorPart}'${(fields.title || '').trim()}'`;
+
+    const pubYearParts = [
+      (fields.publisher || '').trim(),
+      (fields.year || '').trim(),
+    ].filter(Boolean);
+
+    if (pubYearParts.length > 0) {
+      citation += ` (${pubYearParts.join(', ')})`;
     }
-    
-    // Add year, website title, URL and access date
-    citation += ` ${fields.year}) <i>${fields.websiteTitle}</i> &lt;${fields.url}&gt; accessed ${fields.accessDate}`;
-    
+
+    if (fields.websiteTitle && fields.websiteTitle.trim()) {
+      citation += ` <i>${fields.websiteTitle.trim()}</i>`;
+    }
+
+    if (fields.url && fields.url.trim()) {
+      citation += ` &lt;${fields.url.trim()}&gt;`;
+    }
+
+    if (fields.accessDate && fields.accessDate.trim()) {
+      citation += ` accessed ${fields.accessDate.trim()}`;
+    }
+
     return citation;
   }
 }

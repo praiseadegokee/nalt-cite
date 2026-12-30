@@ -136,7 +136,7 @@ export default function AutoCiteBar({ form, onAutoFilled }: AutoCiteBarProps) {
             Quick Auto-Fill
           </h2>
           <p className="text-xs text-slate-500">
-            Paste a DOI, book ISBN, webpage link, or Nigerian statute name to pre-fill the form automatically.
+            Paste a DOI, book ISBN, web link, Nigerian statute, or paper/book title to pre-fill the form automatically.
           </p>
         </div>
         <div className="hidden sm:flex items-center gap-1.5 text-[10px] font-medium text-slate-500">
@@ -156,7 +156,7 @@ export default function AutoCiteBar({ form, onAutoFilled }: AutoCiteBarProps) {
               setQuery(e.target.value);
               if (error) setError(null);
             }}
-            placeholder="e.g., 10.1093/ojls/gqz012, 9780198854784, https://..., or CAMA 2020"
+            placeholder="e.g., 10.1038/nature14539, 9780140449136, https://..., CAMA 2020, or paper title"
             className="pl-9 pr-8 h-10 text-xs sm:text-sm bg-slate-50 border-slate-200 focus-visible:ring-[#1c3877]"
             disabled={loading}
           />

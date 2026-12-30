@@ -15,7 +15,7 @@ import {
   MonographFields,
   LectureNoteFields
 } from './types';
-import { generateCitation } from './citationUtils';
+import { generateCitation, formatNaltStatute } from './citationUtils';
 
 /**
  * Format author names for Bibliography according to NALT rules:
@@ -140,11 +140,21 @@ export function generateBibliography(fields: any): string {
     }
 
     case 'statute': {
-      // In NALT table of statutes:
-      let res = fields.statuteTitle || '';
-      if (fields.year) res += ` ${fields.year}`;
-      if (fields.cap) res += `, Cap ${fields.cap}`;
-      if (fields.jurisdiction) res += `, ${fields.jurisdiction}`;
+      // In NALT table of statutes: no pinpoint section
+      return formatNaltStatute(fields, false);
+    }
+
+    case 'onlineSource': {
+      const validAuthors = (fields.authors || []).filter(
+        (a: Author) => a && ((a.lastName && a.lastName.trim()) || (a.firstName && a.firstName.trim()))
+      );
+      const authorStr = validAuthors.length > 0 ? `${formatBibliographyAuthors(validAuthors)}, ` : '';
+      let res = `${authorStr}'${(fields.title || '').trim()}'`;
+      const pubYearParts = [(fields.publisher || '').trim(), (fields.year || '').trim()].filter(Boolean);
+      if (pubYearParts.length > 0) res += ` (${pubYearParts.join(', ')})`;
+      if (fields.websiteTitle && fields.websiteTitle.trim()) res += ` <i>${fields.websiteTitle.trim()}</i>`;
+      if (fields.url && fields.url.trim()) res += ` &lt;${fields.url.trim()}&gt;`;
+      if (fields.accessDate && fields.accessDate.trim()) res += ` accessed ${fields.accessDate.trim()}`;
       return res;
     }
 

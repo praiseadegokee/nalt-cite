@@ -1,5 +1,6 @@
 import dns from "dns/promises";
 import net from "net";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
 export interface AutoCiteAuthor {
   firstName: string;
@@ -33,9 +34,7 @@ export const NIGERIAN_STATUTES: NigerianStatuteEntry[] = [
     statuteTitle: "Constitution of the Federal Republic of Nigeria (as amended)",
     shortAliases: ["cfrn", "cfrn 1999", "1999 constitution", "constitution", "constitution 1999"],
     year: "1999",
-    cap: "C23",
     jurisdiction: "Nigeria",
-    note: "Laws of the Federation of Nigeria 2004",
   },
   {
     id: "cama-2020",
@@ -77,10 +76,11 @@ export const NIGERIAN_STATUTES: NigerianStatuteEntry[] = [
   {
     id: "child-rights-2003",
     statuteTitle: "Child's Rights Act",
-    shortAliases: ["cra", "child rights act", "childs rights act", "child's rights act 2003"],
-    year: "2003",
+    shortAliases: ["cra", "child rights act", "childs rights act", "child's rights act 2003", "child's rights act"],
+    year: "2004",
     cap: "C50",
     jurisdiction: "Nigeria",
+    note: "Enacted 2003; codified in Laws of the Federation of Nigeria 2004",
   },
   {
     id: "electoral-act-2022",
@@ -799,31 +799,326 @@ async function lookupUrl(rawUrl: string): Promise<AutoCiteResult> {
   };
 }
 
+function extractVisibleTextSnippet(html: string, maxChars = 4500): string {
+  const cleaned = html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
+    .replace(/<svg[\s\S]*?<\/svg>/gi, " ")
+    .replace(/<nav[\s\S]*?<\/nav>/gi, " ")
+    .replace(/<footer[\s\S]*?<\/footer>/gi, " ")
+    .replace(/<[^>]+>/g, " ");
+  return decodeHtmlEntities(cleaned).slice(0, maxChars);
+}
+
+function parseJsonFromGemini(raw: string): Record<string, any> | null {
+  const trimmed = raw.trim();
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenced ? fenced[1].trim() : trimmed;
+  try {
+    return JSON.parse(candidate);
+  } catch {
+    const start = candidate.indexOf("{");
+    const end = candidate.lastIndexOf("}");
+    if (start !== -1 && end > start) {
+      try {
+        return JSON.parse(candidate.slice(start, end + 1));
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
+
+function normalizeGeminiAuthors(rawAuthors: any): AutoCiteAuthor[] {
+  if (!Array.isArray(rawAuthors)) return [];
+  return rawAuthors
+    .map((a: any): AutoCiteAuthor | null => {
+      if (typeof a === "string") {
+        const parsed = splitPersonName(a);
+        return parsed.lastName ? parsed : null;
+      }
+      if (a && typeof a === "object") {
+        const last = normalizeWhitespace(a.lastName || a.surname || a.family || a.name);
+        if (!last) return null;
+        if (a.isOrganization) {
+          return { firstName: "", lastName: last, isOrganization: true };
+        }
+        return {
+          firstName: normalizeWhitespace(a.firstName || a.given),
+          middleName: normalizeWhitespace(a.middleName),
+          lastName: last,
+          isOrganization: false,
+        };
+      }
+      return null;
+    })
+    .filter((a): a is AutoCiteAuthor => Boolean(a));
+}
+
+interface GeminiRescueParams {
+  query: string;
+  partialResult?: AutoCiteResult | null;
+  pageTextSnippet?: string;
+}
+
+/**
+ * Hybrid fallback: uses Gemini (attempting Google Search Grounding first, then
+ * falling back to page-text extraction) to rescue missing authors, years,
+ * volume/page numbers, or messy pasted citations. Never invents fields; returns
+ * null if GEMINI_API_KEY is unset or unavailable.
+ */
+async function rescueWithGemini(params: GeminiRescueParams): Promise<AutoCiteResult | null> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return null;
+
+  const { query, partialResult, pageTextSnippet } = params;
+  const knownJson = partialResult ? JSON.stringify(partialResult.fields, null, 2) : "null";
+
+  const prompt = `You are a strict bibliographic metadata extractor for a Nigerian legal citation tool (NALT Cite).
+Your job is ONLY to extract verified factual bibliographic details for the source below and return a SINGLE JSON object with NO extra prose.
+
+Source query / URL / DOI / ISBN / raw text:
+${query}
+
+Already-extracted partial fields (keep accurate values, fill ONLY what is missing or empty):
+${knownJson}
+${pageTextSnippet ? `\nVisible text excerpt from the webpage:\n${pageTextSnippet}\n` : ""}
+Return ONLY valid JSON matching this schema (use null for unknown fields — DO NOT guess or invent authors, years, volumes, or page numbers):
+{
+  "sourceType": "journalArticle" | "book" | "onlineSource" | "statute",
+  "authors": [{ "firstName": string, "middleName": string, "lastName": string, "isOrganization": boolean }],
+  "title": string | null,
+  "journalTitle": string | null,
+  "publisher": string | null,
+  "year": string | null,
+  "volume": string | null,
+  "issue": string | null,
+  "startPage": string | null,
+  "endPage": string | null,
+  "doi": string | null,
+  "edition": string | null,
+  "websiteTitle": string | null,
+  "url": string | null,
+  "statuteTitle": string | null,
+  "cap": string | null,
+  "jurisdiction": string | null,
+  "section": string | null
+}`;
+
+  const genAI = new GoogleGenerativeAI(apiKey);
+  const modelCandidates = [
+    process.env.GEMINI_MODEL?.trim(),
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+  ].filter((m, idx, arr): m is string => Boolean(m) && arr.indexOf(m) === idx);
+
+  let rawText = "";
+  let usedSearchGrounding = false;
+
+  for (const modelName of modelCandidates) {
+    // Attempt 1: With Google Search Grounding (finds authors/metadata across the web like AI Search)
+    try {
+      const groundedModel = genAI.getGenerativeModel({
+        model: modelName,
+        tools: [{ googleSearch: {} }] as any,
+      });
+      const resp = await groundedModel.generateContent(prompt);
+      rawText = resp.response.text();
+      if (rawText) {
+        usedSearchGrounding = true;
+        break;
+      }
+    } catch (err) {
+      console.debug(`Gemini grounded lookup failed on ${modelName}, trying standard extraction:`, err instanceof Error ? err.message : err);
+    }
+
+    // Attempt 2: Without search tool (extracts from pageTextSnippet or raw pasted text)
+    if (pageTextSnippet || !partialResult) {
+      try {
+        const plainModel = genAI.getGenerativeModel({ model: modelName });
+        const resp = await plainModel.generateContent(prompt);
+        rawText = resp.response.text();
+        if (rawText) break;
+      } catch (err) {
+        console.debug(`Gemini plain extraction failed on ${modelName}:`, err instanceof Error ? err.message : err);
+      }
+    }
+  }
+
+  if (!rawText) return null;
+  const extracted = parseJsonFromGemini(rawText);
+  if (!extracted || typeof extracted !== "object") return null;
+
+  const rescuedAuthors = normalizeGeminiAuthors(extracted.authors);
+  const mergedFields: Record<string, any> = partialResult ? { ...partialResult.fields } : {};
+
+  const assignIfEmpty = (key: string, val: any) => {
+    const existing = mergedFields[key];
+    const isEmpty = existing === undefined || existing === null || String(existing).trim() === "";
+    if (isEmpty && typeof val === "string" && val.trim() && val.trim().toLowerCase() !== "null") {
+      mergedFields[key] = val.trim();
+    }
+  };
+
+  if ((!Array.isArray(mergedFields.authors) || mergedFields.authors.length === 0) && rescuedAuthors.length > 0) {
+    mergedFields.authors = rescuedAuthors;
+  }
+
+  const allowedSourceTypes = new Set(["journalArticle", "book", "onlineSource", "statute"]);
+  const sourceType = (
+    partialResult?.sourceType ||
+    (allowedSourceTypes.has(extracted.sourceType) ? extracted.sourceType : "onlineSource")
+  ) as AutoCiteResult["sourceType"];
+  mergedFields.sourceType = sourceType;
+
+  for (const k of [
+    "title", "journalTitle", "publisher", "year", "volume", "issue",
+    "startPage", "endPage", "doi", "edition", "websiteTitle", "url",
+    "statuteTitle", "cap", "jurisdiction", "section",
+  ]) {
+    assignIfEmpty(k, extracted[k]);
+  }
+
+  if (sourceType === "onlineSource" && !mergedFields.accessDate) {
+    mergedFields.accessDate = formatTodayAccessDate();
+  }
+  if (sourceType === "onlineSource" && !mergedFields.url && /^https?:\/\//i.test(query)) {
+    mergedFields.url = query;
+  }
+  if (sourceType === "journalArticle" && mergedFields.doi && !mergedFields.webAddress) {
+    mergedFields.isOnlineSource = true;
+    mergedFields.webAddress = `https://doi.org/${mergedFields.doi}`;
+    mergedFields.accessDate = mergedFields.accessDate || formatTodayAccessDate();
+  }
+
+  // Recompute missing fields after rescue
+  const missingFields: string[] = [];
+  if (sourceType === "journalArticle") {
+    if (!mergedFields.authors?.length) missingFields.push("Author(s)");
+    if (!mergedFields.volume) missingFields.push("Volume");
+    if (!mergedFields.startPage) missingFields.push("Start Page");
+  } else if (sourceType === "book") {
+    if (!mergedFields.authors?.length) missingFields.push("Author(s)");
+    if (!mergedFields.publisher) missingFields.push("Publisher");
+    if (!mergedFields.year) missingFields.push("Year");
+    missingFields.push("Edition / Pinpoint Page (if applicable)");
+  } else if (sourceType === "onlineSource") {
+    if (!mergedFields.authors?.length) missingFields.push("Author(s)");
+    if (!mergedFields.year) missingFields.push("Publication Year");
+  } else if (sourceType === "statute") {
+    if (!mergedFields.section) missingFields.push("Section (if citing a specific provision)");
+  }
+
+  const label = usedSearchGrounding ? "AI Web Search" : "AI Extraction";
+  const provider = partialResult ? `${partialResult.provider} + ${label}` : label;
+  const summary =
+    mergedFields.title ||
+    mergedFields.statuteTitle ||
+    partialResult?.summary ||
+    query.slice(0, 80);
+
+  return {
+    detectedType: partialResult?.detectedType || (extractUrl(query) ? "url" : extractDoi(query) ? "doi" : "url"),
+    sourceType,
+    provider,
+    summary,
+    fields: mergedFields,
+    missingFields,
+  };
+}
+
+function needsAiRescue(result: AutoCiteResult): boolean {
+  if (result.sourceType === "statute") return false;
+  const f = result.fields;
+  if (!f.title) return true;
+  if (!Array.isArray(f.authors) || f.authors.length === 0) return true;
+  if (!f.year) return true;
+  if (result.sourceType === "journalArticle" && (!f.volume || !f.startPage)) return true;
+  return false;
+}
+
 export async function resolveAutoCite(rawInput: string): Promise<AutoCiteResult> {
   const input = normalizeWhitespace(rawInput);
   if (!input) {
-    throw new Error("Please paste a DOI, ISBN, web link, or Nigerian statute name.");
+    throw new Error("Please paste a DOI, ISBN, web link, Nigerian statute name, or citation text.");
   }
 
-  // 1. DOI lookup (Crossref)
+  // 1. DOI lookup (Crossref first, then Gemini rescue if incomplete or missing)
   const doi = extractDoi(input);
   if (doi) {
-    return await lookupDoi(doi);
+    let partial: AutoCiteResult | null = null;
+    try {
+      partial = await lookupDoi(doi);
+      if (!needsAiRescue(partial)) return partial;
+    } catch (err) {
+      console.debug("Crossref lookup failed, attempting AI search rescue:", err instanceof Error ? err.message : err);
+    }
+    const rescued = await rescueWithGemini({ query: doi, partialResult: partial });
+    if (rescued) return rescued;
+    if (partial) return partial;
+    throw new Error(`DOI "${doi}" could not be found in Crossref.`);
   }
 
-  // 2. ISBN lookup (Open Library -> Google Books)
+  // 2. ISBN lookup (Open Library -> Google Books -> Gemini rescue if incomplete)
   const isbn = extractIsbn(input);
   if (isbn) {
-    return await lookupIsbn(isbn);
+    let partial: AutoCiteResult | null = null;
+    try {
+      partial = await lookupIsbn(isbn);
+      if (!needsAiRescue(partial)) return partial;
+    } catch (err) {
+      console.debug("ISBN API lookup failed, attempting AI search rescue:", err instanceof Error ? err.message : err);
+    }
+    const rescued = await rescueWithGemini({ query: `ISBN ${isbn}`, partialResult: partial });
+    if (rescued) return rescued;
+    if (partial) return partial;
+    throw new Error(`ISBN "${isbn}" could not be found.`);
   }
 
-  // 3. URL lookup (HTML Open Graph / JSON-LD / Academic meta scraper)
+  // 3. URL lookup (HTML Open Graph / JSON-LD / Academic meta scraper -> Gemini rescue)
   const url = extractUrl(input);
   if (url) {
-    return await lookupUrl(url);
+    let partial: AutoCiteResult | null = null;
+    let snippet = "";
+    try {
+      // Grab visible page text snippet safely only after SSRF validation
+      const parsedUrl = await assertPublicHttpUrl(url);
+      partial = await lookupUrl(parsedUrl.toString());
+      if (!needsAiRescue(partial)) return partial;
+
+      // Try collecting visible text excerpt to help Gemini read JS/untagged authors
+      try {
+        const res = await fetchWithTimeout(parsedUrl.toString(), {
+          redirect: "follow",
+          headers: { "User-Agent": "Mozilla/5.0 (compatible; NALT-Cite/1.0; +https://www.naltcite.com)" },
+        });
+        if (res.ok && (res.headers.get("content-type") || "").includes("text/html")) {
+          snippet = extractVisibleTextSnippet((await res.text()).slice(0, 1_500_000));
+        }
+      } catch {
+        // Ignore secondary snippet fetch errors
+      }
+    } catch (err) {
+      // Never bypass SSRF restrictions via AI fallback
+      if (err instanceof Error && /private|restricted|local/i.test(err.message)) {
+        throw err;
+      }
+      console.debug("URL scrape failed, attempting AI search rescue:", err instanceof Error ? err.message : err);
+    }
+
+    const rescued = await rescueWithGemini({
+      query: url,
+      partialResult: partial,
+      pageTextSnippet: snippet || undefined,
+    });
+    if (rescued) return rescued;
+    if (partial) return partial;
+    throw new Error("Could not extract citation metadata from that link. Try pasting the title or citation text.");
   }
 
-  // 4. Nigerian Statute quick-match
+  // 4. Nigerian Statute quick-match (instant, zero cost)
   const statute = matchNigerianStatute(input);
   if (statute) {
     return {
@@ -843,7 +1138,13 @@ export async function resolveAutoCite(rawInput: string): Promise<AutoCiteResult>
     };
   }
 
+  // 5. Fallback: Smart Paste via Gemini (book titles, raw citations, judgment text, partial references)
+  const smartParsed = await rescueWithGemini({ query: input });
+  if (smartParsed && (smartParsed.fields.title || smartParsed.fields.statuteTitle)) {
+    return smartParsed;
+  }
+
   throw new Error(
-    "Could not recognize that input. Paste a DOI (10.xxxx/...), ISBN (978...), URL (https://...), or a Nigerian statute name (e.g. CAMA 2020)."
+    "Could not recognize that input. Paste a DOI (10.xxxx/...), ISBN (978...), URL (https://...), Nigerian statute name (e.g. CAMA 2020), or paper/book title."
   );
 }
